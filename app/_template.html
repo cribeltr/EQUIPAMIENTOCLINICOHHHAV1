@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Gestión MP 2026 · Equipamiento Clínico HHHA</title>
+<style>
+:root{
+  --azul:#1f4e78; --azul-2:#2e6fb0; --azul-cl:#eaf2fb; --teal:#0e7c86; --teal-cl:#e3f4f5;
+  --verde:#1f9d55; --verde-cl:#e3f6ec; --ambar:#c77700; --ambar-cl:#fdf2dd;
+  --rojo:#c0392b; --rojo-cl:#fbe9e7; --morado:#6b4ca0; --morado-cl:#efe9f7;
+  --cian:#0b8aa6; --negro:#1f2733; --gris-1:#f6f8fb; --gris-2:#eef2f7; --gris-3:#d6dee8;
+  --gris-4:#7a8699; --gris-5:#46505f; --texto:#1f2733; --borde:#e0e7ef;
+  --sombra:0 1px 3px rgba(20,40,70,.08),0 4px 16px rgba(20,40,70,.06);
+  --r:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+  background:var(--gris-1);color:var(--texto);font-size:14px;line-height:1.5}
+h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.01em}
+button{font-family:inherit;cursor:pointer}
+a{color:var(--azul-2)}
+
+/* ---------- HEADER / NAV ---------- */
+header{position:sticky;top:0;z-index:50;background:linear-gradient(120deg,var(--azul),var(--azul-2));
+  color:#fff;box-shadow:var(--sombra)}
+.cab-top{display:flex;align-items:center;gap:14px;padding:12px 22px 8px}
+.logo{width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,.16);
+  display:grid;place-items:center;font-size:26px;flex-shrink:0}
+.cab-top h1{font-size:1.22rem}
+.cab-top small{opacity:.85;font-size:.78rem}
+.cab-top .meta{margin-left:auto;text-align:right;font-size:.74rem;opacity:.9;line-height:1.4}
+nav{display:flex;gap:4px;padding:0 16px;overflow-x:auto;flex-wrap:wrap}
+nav button{background:transparent;border:0;color:#fff;opacity:.82;padding:11px 14px;font-size:.86rem;
+  border-bottom:3px solid transparent;white-space:nowrap;display:flex;align-items:center;gap:7px;transition:.15s}
+nav button:hover{opacity:1;background:rgba(255,255,255,.08)}
+nav button.activo{opacity:1;border-bottom-color:#ffd24a;font-weight:600}
+.nbadge{background:#ffd24a;color:#6b4a00;border-radius:999px;font-size:.68rem;font-weight:700;
+  padding:1px 7px;min-width:18px;text-align:center}
+.nbadge.rojo{background:#ff7a6b;color:#5a140c}
+
+/* ---------- LAYOUT ---------- */
+main{max-width:1480px;margin:0 auto;padding:22px}
+.vista{display:none;animation:fade .25s}
+.vista.activa{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:#fff;border:1px solid var(--borde);border-radius:var(--r);padding:20px 22px;
+  margin-bottom:18px;box-shadow:var(--sombra)}
+.card h2{font-size:1.06rem;color:var(--azul);display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.card h3{font-size:.95rem;color:var(--gris-5);margin:16px 0 8px}
+.sub{color:var(--gris-4);font-size:.85rem;margin:4px 0 14px}
+.fila-flex{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+/* ---------- BOTONES ---------- */
+.btn{background:#fff;border:1px solid var(--gris-3);color:var(--gris-5);border-radius:9px;
+  padding:9px 14px;font-size:.84rem;font-weight:600;transition:.15s;display:inline-flex;align-items:center;gap:7px}
+.btn:hover{border-color:var(--azul-2);color:var(--azul);background:var(--azul-cl)}
+.btn.primario{background:var(--azul);border-color:var(--azul);color:#fff}
+.btn.primario:hover{background:var(--azul-2)}
+.btn.peligro{color:var(--rojo);border-color:#f0c4be}
+.btn.peligro:hover{background:var(--rojo-cl);border-color:var(--rojo)}
+.btn.mini{padding:6px 10px;font-size:.78rem}
+
+/* ---------- KPIs / TABLERO ---------- */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:14px}
+.kpi{background:#fff;border:1px solid var(--borde);border-left:5px solid var(--azul);border-radius:11px;
+  padding:15px 17px;box-shadow:var(--sombra)}
+.kpi .et{font-size:.74rem;color:var(--gris-4);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+.kpi .val{font-size:1.95rem;font-weight:800;color:var(--azul);line-height:1.1;margin-top:4px}
+.kpi .pie{font-size:.76rem;color:var(--gris-4);margin-top:3px}
+.kpi.verde{border-left-color:var(--verde)} .kpi.verde .val{color:var(--verde)}
+.kpi.ambar{border-left-color:var(--ambar)} .kpi.ambar .val{color:var(--ambar)}
+.kpi.rojo{border-left-color:var(--rojo)} .kpi.rojo .val{color:var(--rojo)}
+.kpi.teal{border-left-color:var(--teal)} .kpi.teal .val{color:var(--teal)}
+.kpi.morado{border-left-color:var(--morado)} .kpi.morado .val{color:var(--morado)}
+.bloque-tit{font-size:.78rem;font-weight:700;color:var(--gris-4);text-transform:uppercase;
+  letter-spacing:.06em;margin:22px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--gris-2)}
+
+/* anillo de cumplimiento */
+.anillo-wrap{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+.anillo{--p:0;--c:var(--verde);width:130px;height:130px;border-radius:50%;flex-shrink:0;
+  background:conic-gradient(var(--c) calc(var(--p)*1%),var(--gris-2) 0);display:grid;place-items:center}
+.anillo::before{content:"";position:absolute;width:96px;height:96px;border-radius:50%;background:#fff}
+.anillo b{position:relative;font-size:1.7rem;font-weight:800;color:var(--c)}
+.leyenda-cump{font-size:.86rem;line-height:1.9}
+
+/* ---------- TABLAS ---------- */
+.barra-tabla{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.buscador{position:relative;flex:1;min-width:210px}
+.buscador input{width:100%;padding:9px 12px 9px 34px;border:1px solid var(--gris-3);border-radius:9px;font-size:.85rem}
+.buscador::before{content:"🔍";position:absolute;left:11px;top:8px;opacity:.5;font-size:.85rem}
+.contador{font-size:.8rem;color:var(--gris-4);font-weight:600}
+.envoltura-tabla{overflow:auto;border:1px solid var(--borde);border-radius:10px;max-height:calc(100vh - 280px)}
+table{border-collapse:collapse;width:100%;font-size:.82rem}
+thead th{position:sticky;top:0;z-index:2;background:var(--azul);color:#fff;text-align:left;
+  padding:9px 11px;font-weight:600;white-space:nowrap;font-size:.78rem}
+thead th .flt{margin-left:5px;cursor:pointer;opacity:.7}
+thead th .flt.on{opacity:1;color:#ffd24a}
+tbody td{padding:7px 11px;border-bottom:1px solid var(--gris-2);white-space:nowrap;
+  max-width:280px;overflow:hidden;text-overflow:ellipsis}
+tbody tr:hover{background:var(--azul-cl)}
+tbody tr.clic{cursor:pointer}
+tr.dispo td{color:var(--gris-4);font-style:italic;background:#fbfcfe}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.paginacion{display:flex;gap:12px;align-items:center;justify-content:center;margin-top:12px;font-size:.82rem;color:var(--gris-5)}
+.paginacion button{background:#fff;border:1px solid var(--gris-3);border-radius:7px;padding:6px 12px}
+.paginacion button:disabled{opacity:.4;cursor:default}
+.paginacion select{padding:5px 7px;border:1px solid var(--gris-3);border-radius:7px}
+
+/* ---------- CHIPS ---------- */
+.chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.74rem;font-weight:700;line-height:1.7;white-space:nowrap}
+.chip.azul{background:var(--azul-cl);color:var(--azul)} .chip.ambar{background:var(--ambar-cl);color:var(--ambar)}
+.chip.morado{background:var(--morado-cl);color:var(--morado)} .chip.cian{background:#e0f3f8;color:var(--cian)}
+.chip.verde{background:var(--verde-cl);color:var(--verde)} .chip.teal{background:var(--teal-cl);color:var(--teal)}
+.chip.rojo{background:var(--rojo-cl);color:var(--rojo)} .chip.negro{background:#e3e7ee;color:var(--negro)}
+.chip.gris{background:var(--gris-2);color:var(--gris-5)}
+
+/* ---------- DETALLE EQUIPO ---------- */
+.det-cab{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.det-acciones{display:flex;gap:8px;flex-wrap:wrap}
+.grid-campos{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px 22px;margin-top:16px}
+.campo .et{font-size:.72rem;color:var(--gris-4);text-transform:uppercase;letter-spacing:.03em;font-weight:600}
+.campo .vl{font-size:.92rem;font-weight:600;margin-top:1px}
+.timeline{border-left:2px solid var(--gris-3);margin-left:8px;padding-left:16px}
+.tl-item{position:relative;padding:7px 0}
+.tl-item::before{content:"";position:absolute;left:-22px;top:12px;width:9px;height:9px;border-radius:50%;background:var(--azul-2)}
+.tl-fecha{font-size:.74rem;color:var(--gris-4);font-weight:600}
+
+/* ---------- LISTAS / CATÁLOGOS ---------- */
+.grid-cod{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+table.cod{font-size:.84rem;border:1px solid var(--borde);border-radius:8px;overflow:hidden}
+table.cod th{background:var(--gris-2);color:var(--gris-5)}
+table.cod td{border-bottom:1px solid var(--gris-2);white-space:normal}
+.aviso{background:var(--azul-cl);border:1px solid #cfe0f3;border-radius:9px;padding:11px 14px;font-size:.83rem}
+.aviso.ambar{background:var(--ambar-cl);border-color:#f0dcae}
+.aviso.verde{background:var(--verde-cl);border-color:#bfe6cf}
+.aviso.rojo{background:var(--rojo-cl);border-color:#f0c4be}
+
+/* ---------- MODALES / FORMULARIOS ---------- */
+.modal-fondo{position:fixed;inset:0;background:rgba(20,35,55,.55);display:none;z-index:100;
+  align-items:flex-start;justify-content:center;padding:30px 16px;overflow:auto;backdrop-filter:blur(2px)}
+.modal-fondo.abierto{display:flex}
+.modal{background:#fff;border-radius:14px;width:100%;max-width:680px;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:subir .2s}
+@keyframes subir{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+.modal-cab{display:flex;justify-content:space-between;align-items:center;padding:17px 22px;border-bottom:1px solid var(--borde)}
+.modal-cab h2{font-size:1.05rem;color:var(--azul)}
+.modal-cab .sub-eq{font-weight:400;color:var(--gris-4);font-size:.85rem;margin-left:8px}
+.cerrar{background:none;border:0;font-size:1.2rem;color:var(--gris-4);line-height:1}
+.modal-cuerpo{padding:20px 22px;display:flex;flex-direction:column;gap:15px}
+.modal-pie{display:flex;gap:10px;justify-content:flex-end;padding:15px 22px;border-top:1px solid var(--borde);background:var(--gris-1);border-radius:0 0 14px 14px}
+.f-2col{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.f-grupo{display:flex;flex-direction:column;gap:5px}
+.et{font-size:.78rem;font-weight:600;color:var(--gris-5)}
+.req{color:var(--rojo)}
+.f-grupo input,.f-grupo select,.f-grupo textarea{padding:9px 11px;border:1px solid var(--gris-3);
+  border-radius:8px;font-size:.86rem;font-family:inherit;width:100%}
+.f-grupo input:focus,.f-grupo select:focus,.f-grupo textarea:focus{outline:0;border-color:var(--azul-2);box-shadow:0 0 0 3px var(--azul-cl)}
+.f-grupo textarea{min-height:70px;resize:vertical}
+.atajos{display:flex;gap:6px;margin-top:3px}
+.atajos button{background:var(--gris-2);border:0;border-radius:6px;padding:4px 9px;font-size:.74rem;color:var(--gris-5)}
+.atajos button:hover{background:var(--azul-cl);color:var(--azul)}
+.toggle-par{display:flex;gap:0;border:1px solid var(--gris-3);border-radius:8px;overflow:hidden}
+.toggle-par button{flex:1;background:#fff;border:0;padding:9px;font-size:.82rem;color:var(--gris-5);border-right:1px solid var(--gris-3)}
+.toggle-par button:last-child{border-right:0}
+.toggle-par button.sel{background:var(--azul);color:#fff;font-weight:600}
+.check-linea{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--gris-5)}
+.hint{font-size:.8rem;padding:8px 11px;border-radius:8px}
+.sub-form{background:var(--gris-1);border:1px dashed var(--gris-3);border-radius:9px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.lista-tareas,.log-gestion{display:flex;flex-direction:column;gap:5px;margin:5px 0}
+.tarea-it{display:flex;align-items:center;gap:8px;font-size:.83rem;background:var(--gris-1);padding:5px 9px;border-radius:7px}
+.tarea-it.hecha span{text-decoration:line-through;color:var(--gris-4)}
+.tarea-it button{margin-left:auto;background:none;border:0;color:var(--rojo);font-size:.9rem}
+.log-it{font-size:.8rem;padding:5px 9px;background:var(--gris-1);border-radius:7px;border-left:3px solid var(--azul-2)}
+
+/* ---------- TOAST ---------- */
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--negro);color:#fff;padding:12px 20px;border-radius:10px;font-size:.86rem;
+  box-shadow:0 8px 30px rgba(0,0,0,.3);z-index:200;opacity:0;transition:.3s;max-width:90vw}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+#toast.ok{background:var(--verde)} #toast.err{background:var(--rojo)}
+
+@media(max-width:640px){
+  .f-2col{grid-template-columns:1fr}
+  .cab-top .meta{display:none}
+  main{padding:14px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="cab-top">
+    <div class="logo">🏥</div>
+    <div>
+      <h1>Sistema de Gestión MP 2026</h1>
+      <small>Mantención Preventiva de Equipamiento Clínico · HHHA</small>
+    </div>
+    <div class="meta">
+      <div id="meta-fecha"></div>
+      <div id="meta-datos"></div>
+    </div>
+  </div>
+  <nav id="nav">
+    <button data-v="tablero" class="activo">📊 Tablero</button>
+    <button data-v="equipos">🛠 Equipos <span class="nbadge" id="b-equipos"></span></button>
+    <button data-v="mp">🔧 MP · Registro <span class="nbadge" id="b-mp"></span></button>
+    <button data-v="pendientes">📋 Pendientes <span class="nbadge rojo" id="b-pend"></span></button>
+    <button data-v="correctivos">🔩 Correctivos <span class="nbadge" id="b-corr"></span></button>
+    <button data-v="avances">🧾 Avances</button>
+    <button data-v="cumplimiento">📈 Cumplimiento</button>
+    <button data-v="listas">📖 Listas y Reglas</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- ===================== TABLERO ===================== -->
+<section class="vista activa" id="vista-tablero">
+  <div class="card" style="background:linear-gradient(120deg,var(--azul-cl),#fff)">
+    <h2>🩺 Tablero de Operatividad</h2>
+    <p class="sub" id="tablero-sub"></p>
+    <div class="fila-flex">
+      <button class="btn primario" data-ir="mp">🔧 Registrar mantención</button>
+      <button class="btn" data-ir="pendientes">📋 Ver pendientes</button>
+      <button class="btn" id="btn-exportar-excel">⬇ Exportar a Excel (estructura GestiónMP)</button>
+      <button class="btn" id="btn-respaldo">💾 Respaldo (.json)</button>
+      <button class="btn" id="btn-restaurar">📂 Restaurar…</button>
+      <input type="file" id="in-restaurar" accept=".json" hidden>
+    </div>
+  </div>
+
+  <div class="bloque-tit">Parque de equipos</div>
+  <div class="kpi-grid" id="kpi-parque"></div>
+
+  <div class="bloque-tit">Cumplimiento del programa</div>
+  <div class="card">
+    <div class="anillo-wrap">
+      <div class="anillo" id="anillo-cump"><b id="anillo-val">0%</b></div>
+      <div class="leyenda-cump" id="leyenda-cump"></div>
+    </div>
+  </div>
+
+  <div class="bloque-tit">Vigilancia Paso 6 · Reprogramaciones</div>
+  <div class="kpi-grid" id="kpi-vigilancia"></div>
+
+  <div class="bloque-tit">Operatividad y gestión</div>
+  <div class="kpi-grid" id="kpi-operatividad"></div>
+</section>
+
+<!-- ===================== EQUIPOS ===================== -->
+<section class="vista" id="vista-equipos">
+  <div class="card">
+    <h2>🛠 Equipos <span class="chip gris" id="eq-total"></span></h2>
+    <p class="sub">Maestra de equipos con su programación Ene–Dic y columnas calculadas (estado, MP realizadas, reprogramadas, pendientes, vigilancia). Presiona una fila para abrir la ficha del equipo.</p>
+    <div class="barra-tabla">
+      <div class="buscador"><input type="text" id="bus-eq" placeholder="Buscar equipo, serie, servicio, marca…"></div>
+      <select id="fil-eq-vig" class="btn"><option value="">Vigilancia: todas</option><option>⏳ Vencida</option><option>📦 Espera reintegro</option><option>🗓 En plazo</option></select>
+      <select id="fil-eq-est" class="btn"><option value="">Estado: todos</option><option>Operativo</option><option>No Operativo</option><option>Servicio Técnico</option></select>
+      <span class="contador" id="cont-eq"></span>
+      <span style="flex:1"></span>
+      <button class="btn mini" id="btn-exp-eq">⬇ Exportar vista</button>
+    </div>
+    <div class="envoltura-tabla">
+      <table><thead><tr id="th-eq"></tr></thead><tbody id="tb-eq"></tbody></table>
+    </div>
+    <div class="paginacion">
+      <label>Filas <select id="pp-eq"><option>50</option><option selected>100</option><option>250</option><option value="all">Todas</option></select></label>
+      <button id="eq-prev">‹</button><span id="eq-info"></span><button id="eq-next">›</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== MP_REGISTRO ===================== -->
+<section class="vista" id="vista-mp">
+  <div class="card">
+    <h2>🔧 MP · Registro de Mantenciones <span class="chip gris" id="mp-total"></span></h2>
+    <p class="sub">Una fila por mantención (Pasos 4–6). La columna <strong>Vigilancia</strong> marca VENCIDA / En plazo / Espera reintegro / Resuelta automáticamente según el resultado y la fecha de hoy.</p>
+    <div class="barra-tabla">
+      <div class="buscador"><input type="text" id="bus-mp" placeholder="Buscar por equipo, clave, ejecutor…"></div>
+      <select id="fil-mp-mes" class="btn"><option value="">Mes: todos</option></select>
+      <select id="fil-mp-res" class="btn"><option value="">Resultado: todos</option></select>
+      <select id="fil-mp-vig" class="btn"><option value="">Vigilancia: todas</option><option>VENCIDA</option><option>En plazo</option><option>Espera reintegro</option><option>Resuelta</option></select>
+      <span class="contador" id="cont-mp"></span>
+      <span style="flex:1"></span>
+      <button class="btn mini" id="btn-exp-mp">⬇ Exportar vista</button>
+    </div>
+    <div class="envoltura-tabla">
+      <table><thead><tr id="th-mp"></tr></thead><tbody id="tb-mp"></tbody></table>
+    </div>
+    <div class="paginacion">
+      <label>Filas <select id="pp-mp"><option>50</option><option selected>100</option><option>250</option><option value="all">Todas</option></select></label>
+      <button id="mp-prev">‹</button><span id="mp-info"></span><button id="mp-next">›</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PENDIENTES ===================== -->
+<section class="vista" id="vista-pendientes">
+  <div class="card">
+    <h2>📋 Pendientes <span class="chip gris" id="pe-total"></span></h2>
+    <p class="sub">Bandeja de gestión (Paso 9). Urgencia y días de atraso se calculan solos respecto a la fecha de hoy. Presiona un pendiente para gestionarlo.</p>
+    <div class="fila-flex" id="pe-metricas" style="margin-bottom:12px"></div>
+    <div class="barra-tabla">
+      <div class="buscador"><input type="text" id="bus-pe" placeholder="Buscar en pendientes…"></div>
+      <select id="fil-pe-est" class="btn"><option value="">Estado: todos</option><option>Abierto</option><option>Completado</option></select>
+      <span class="contador" id="cont-pe"></span>
+      <span style="flex:1"></span>
+      <button class="btn mini" id="btn-exp-pe">⬇ Exportar vista</button>
+    </div>
+    <div class="envoltura-tabla">
+      <table><thead><tr id="th-pe"></tr></thead><tbody id="tb-pe"></tbody></table>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CORRECTIVOS ===================== -->
+<section class="vista" id="vista-correctivos">
+  <div class="card">
+    <h2>🔩 Mantenimiento Correctivo <span class="chip gris" id="co-total"></span></h2>
+    <p class="sub">Eventos OT / Reporte de Servicio por folio SIGEM (Paso 10) con días de ciclo automáticos. Presiona un evento para ver su expediente y bitácora.</p>
+    <div class="barra-tabla">
+      <div class="buscador"><input type="text" id="bus-co" placeholder="Buscar por equipo, folio, técnico, empresa…"></div>
+      <select id="fil-co-est" class="btn"><option value="">Estado: todos</option><option>Abierto</option><option>Cerrado</option></select>
+      <span class="contador" id="cont-co"></span>
+      <span style="flex:1"></span>
+      <button class="btn mini" id="btn-exp-co">⬇ Exportar vista</button>
+    </div>
+    <div class="envoltura-tabla">
+      <table><thead><tr id="th-co"></tr></thead><tbody id="tb-co"></tbody></table>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== AVANCES ===================== -->
+<section class="vista" id="vista-avances">
+  <div class="card">
+    <h2>🧾 Bitácora de Avances <span class="chip gris" id="av-total"></span></h2>
+    <p class="sub">Cotizaciones, informes, órdenes de compra, envíos y retornos de servicio técnico de cada expediente correctivo (por folio SIGEM).</p>
+    <div class="barra-tabla">
+      <div class="buscador"><input type="text" id="bus-av" placeholder="Buscar en avances…"></div>
+      <span class="contador" id="cont-av"></span>
+      <span style="flex:1"></span>
+      <button class="btn mini" id="btn-exp-av">⬇ Exportar vista</button>
+    </div>
+    <div class="envoltura-tabla">
+      <table><thead><tr id="th-av"></tr></thead><tbody id="tb-av"></tbody></table>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CUMPLIMIENTO ===================== -->
+<section class="vista" id="vista-cumplimiento">
+  <div class="card">
+    <h2>📈 Cumplimiento Mensual <span class="chip gris">Paso 13</span></h2>
+    <p class="sub">Programadas vs realizadas vs reprogramadas por mes. El % de cumplimiento es <strong>realizadas / con resultado</strong> (mantenciones efectivamente evaluadas).</p>
+    <div id="grafico-cump"></div>
+    <div class="envoltura-tabla" style="margin-top:16px;max-height:none">
+      <table><thead><tr id="th-cu"></tr></thead><tbody id="tb-cu"></tbody></table>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== LISTAS Y REGLAS ===================== -->
+<section class="vista" id="vista-listas">
+  <div class="card">
+    <h2>📖 Reglas del sistema</h2>
+    <div class="grid-cod">
+      <div>
+        <h3>Códigos de programación <span class="chip gris">Paso 3</span></h3>
+        <table class="cod"><tr><th>Código</th><th>Significado</th></tr>
+          <tr><td><span class="chip azul">X</span></td><td>MP Programada</td></tr>
+          <tr><td><span class="chip ambar">R</span></td><td>MP Reprogramada</td></tr>
+          <tr><td><span class="chip morado">RA</span></td><td>Reprogramada de Año Anterior</td></tr>
+          <tr><td><span class="chip cian">PM</span></td><td>Puesta en Marcha</td></tr>
+        </table>
+      </div>
+      <div>
+        <h3>Resultados de mantención <span class="chip gris">Paso 5</span></h3>
+        <table class="cod"><tr><th>Código</th><th>Significado</th></tr>
+          <tr><td><span class="chip verde">Si</span></td><td>MP Realizada</td></tr>
+          <tr><td><span class="chip ambar">C1–C8</span></td><td>Reprogramada (ver causales)</td></tr>
+          <tr><td><span class="chip teal">Si-RA</span></td><td>Año Anterior Realizada</td></tr>
+          <tr><td><span class="chip rojo">FS</span></td><td>Fuera de Servicio</td></tr>
+          <tr><td><span class="chip rojo">No</span></td><td>No Realizada</td></tr>
+          <tr><td><span class="chip morado">NU</span></td><td>No Ubicable</td></tr>
+          <tr><td><span class="chip negro">Baja</span></td><td>Dado de Baja</td></tr>
+        </table>
+      </div>
+      <div>
+        <h3>Causales de reprogramación <span class="chip gris">Paso 6</span></h3>
+        <div class="aviso ambar"><strong>C2, C3, C4 — Espera reintegro:</strong> no se fija nueva fecha; la MP se registra en el mes real de ejecución cuando el equipo se reintegre.</div>
+        <div class="aviso" style="margin-top:10px"><strong>C1, C5, C6, C7, C8 — Plazo 30 días:</strong> debe reprogramarse dentro de los 30 días siguientes. Al registrar después un «Si» del mismo equipo, la alerta pasa a <strong>Resuelta</strong>.</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>📋 Catálogos (desplegables de los formularios)</h2>
+    <div class="grid-cod" id="cat-listas"></div>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ MODAL: MANTENIMIENTO PREVENTIVO ============ -->
+<div class="modal-fondo" id="modal-mp">
+  <div class="modal">
+    <div class="modal-cab"><h2>🔧 Mantenimiento Preventivo<span class="sub-eq" id="mp-eq-nom"></span></h2><button class="cerrar" data-cerrar="modal-mp">✕</button></div>
+    <div class="modal-cuerpo">
+      <div class="f-2col">
+        <div class="f-grupo"><label class="et">Equipo <span class="req">*</span></label>
+          <input list="dl-equipos" id="mp-clave" placeholder="Busca por equipo o serie…"></div>
+        <div class="f-grupo"><label class="et">Fecha de la mantención <span class="req">*</span></label>
+          <input type="date" id="mp-fecha">
+          <div class="atajos"><button type="button" data-f="mp-fecha" data-d="0">Hoy</button><button type="button" data-f="mp-fecha" data-d="-1">Ayer</button></div></div>
+      </div>
+      <div class="f-2col">
+        <div class="f-grupo"><label class="et">Programación <span class="req">*</span></label>
+          <select id="mp-prog"><option value="">— Seleccionar —</option><option value="X">X — Programada</option><option value="R">R — Reprogramada</option><option value="RA">RA — Reprog. Año Anterior</option><option value="PM">PM — Puesta en Marcha</option></select></div>
+        <div class="f-grupo"><label class="et">Resultado <span class="req">*</span></label>
+          <select id="mp-res"><option value="">— Seleccionar —</option></select></div>
+      </div>
+      <div id="mp-hint"></div>
+      <div class="f-2col">
+        <div class="f-grupo"><label class="et">Ejecutor</label><select id="mp-ejec"><option value="">— Seleccionar —</option></select></div>
+        <div class="f-grupo"><label class="et">Origen</label>
+          <div class="toggle-par" id="mp-origen"><button type="button" data-v="Planilla" class="sel">Planilla</button><button type="button" data-v="App">App</button></div></div>
+      </div>
+      <div class="f-grupo"><label class="et">Observaciones</label><textarea id="mp-obs" placeholder="Detalle de la mantención, repuestos, condiciones…"></textarea></div>
+      <div class="f-2col">
+        <div class="f-grupo"><label class="et">Estado del equipo</label>
+          <div class="toggle-par" id="mp-estado"><button type="button" data-v="">—</button><button type="button" data-v="Operativo">✔ Operativo</button><button type="button" data-v="No Operativo">✖ No Operativo</button></div></div>
+        <div class="f-grupo"><label class="et">Tipo de registro</label>
+          <div class="toggle-par" id="mp-tipo"><button type="button" data-v="Oficial" class="sel">Oficial</button><button type="button" data-v="Borrador">Borrador</button></div></div>
+      </div>
+    </div>
+    <div class="modal-pie"><button class="btn peligro" id="mp-eliminar" style="display:none;margin-right:auto">🗑 Eliminar</button><button class="btn" data-cerrar="modal-mp">Cancelar</button><button class="btn primario" id="mp-guardar">💾 Guardar mantención</button></div>
+  </div>
+</div>
+
+<!-- ============ MODAL: PENDIENTE ============ -->
+<div class="modal-fondo" id="modal-pe">
+  <div class="modal">
+    <div class="modal-cab"><h2>📋 Pendiente<span class="sub-eq" id="pe-eq-nom"></span></h2><button class="cerrar" data-cerrar="modal-pe">✕</button></div>
+    <div class="modal-cuerpo">
+      <div class="f-2col">
+        <div class="f-grupo"><label class="et">Equipo <span class="req">*</span></label><input list="dl-equipos" id="pe-clave" placeholder="Busca por equipo o serie…"></div>
+        <div class="f-grupo"><label class="et">Tipo de pendiente <span class="req">*</span></label><select id="pe-tipo"></select></div>
+      </div>
+      <div class="f-2col">
+        <div class="f-grupo"><label class="et">Fecha de compromiso <span class="req">*</span></label><input type="date" id="pe-fecha">
+          <div class="atajos"><button type="button" data-f="pe-fecha" data-d="0">Hoy</button><button type="button" data-f="pe-fecha" data-d="3">+3d</button><button type="button" data-f="pe-fecha" data-d="7">+1sem</button></div></div>
+        <div class="f-grupo"><label class="et">Estado</label>
+          <div class="toggle-par" id="pe-estado"><button type="button" data-v="Abierto" class="sel">Abierto</button><button type="button" data-v="Completado">✔ Completado</button></div></div>
+      </div>
+      <div class="f-grupo"><label class="et">Descripción</label><textarea id="pe-desc" placeholder="Describe el pendiente…"></textarea></div>
+      <div class="f-grupo"><label class="et">Tareas</label>
+        <div class="fila-flex"><input type="text" id="pe-tarea-new" placeholder="Nueva tarea… (Enter)" style="flex:1"><button class="btn mini" id="pe-tarea-add">＋</button></div>
+        <div class="lista-tareas" id="pe-tareas"></div></div>
+      <div class="f-2col">
+        <div class="f-grupo"><label class="et">Resp. Administrativo</label><select id="pe-radm"></select></div>
+        <div class="f-grupo"><label class="et">Resp. Ejecutivo</label><select id="pe-reje"></select></div>
+      </div>
+      <div class="f-grupo"><label class="et">Gestión asociada</label>
+        <div class="log-gestion" id="pe-log"></div>
+        <div class="fila-flex"><input type="text" id="pe-gest-new" placeholder="Registrar actualización… (Enter)" style="flex:1"><button class="btn mini" id="pe-gest-add">＋</button></div></div>
+    </div>
+    <div class="modal-pie"><button class="btn peligro" id="pe-eliminar" style="display:none;margin-right:auto">🗑 Eliminar</button><button class="btn" data-cerrar="modal-pe">Cancelar</button><button class="btn primario" id="pe-guardar">💾 Guardar pendiente</button></div>
+  </div>
+</div>
+
+<!-- ============ MODAL: CORRECTIVO ============ -->
+<div class="modal-fondo" id="modal-co">
+  <div class="modal">
+    <div class="modal-cab"><h2>🔩 Mantenimiento Correctivo<span class="sub-eq" id="co-eq-nom"></span></h2><button class="cerrar" data-cerrar="modal-co">✕</button></div>
+    <div class="modal-cuerpo">
+      <div class="f-2col">
+        <div class="f-grupo"><label class="et">Equipo <span class="req">*</span></label><input list="dl-equipos" id="co-clave" placeholder="Busca por equipo o serie…"></div>
+        <div class="f-grupo"><label class="et">Tipo de evento <span class="req">*</span></label><select id="co-tipo"><option>Orden de Trabajo</option><option>Reporte de Servicio</option></select></div>
+      </div>
+      <div class="f-grupo"><label class="et">Requerimiento</label><input type="text" id="co-req" placeholder="Describe el requerimiento…"></div>
+      <div class="f-2col">
+        <div class="f-grupo"><label class="et">Fecha del documento <span class="req">*</span></label><input type="date" id="co-fdoc"></div>
+        <div class="f-grupo"><label class="et">Folio SIGEM <span class="req">*</span></label><input type="text" id="co-folio" placeholder="N° de folio SIGEM"></div>
+      </div>
+      <div class="f-2col">
+        <div class="f-grupo"><label class="et">Técnico asignado</label><select id="co-tec"><option value="">— Seleccionar —</option></select></div>
+        <div class="f-grupo"><label class="et">Estado del equipo</label><select id="co-esteq"><option>Operativo</option><option>No Operativo</option><option>Servicio Técnico</option></select></div>
+      </div>
+      <div class="f-grupo"><label class="et">Tipo de compra</label><select id="co-compra"><option value="">— Sin compra asociada —</option><option>Trato Directo</option><option>Compra Ágil</option></select></div>
+      <div class="sub-form" id="co-compra-det" style="display:none">
+        <div class="f-2col">
+          <div class="f-grupo"><label class="et">N° informe técnico</label><input type="text" id="co-inum"></div>
+          <div class="f-grupo"><label class="et">Fecha informe</label><input type="date" id="co-ifecha"></div>
+        </div>
+        <div class="f-2col">
+          <div class="f-grupo"><label class="et">Responsable informe</label><select id="co-iresp"><option value="">— Seleccionar —</option></select></div>
+          <div class="f-grupo"><label class="et">Empresa</label><select id="co-empresa"></select></div>
+        </div>
+        <div class="f-2col">
+          <div class="f-grupo"><label class="et">N° orden de compra</label><input type="text" id="co-ocnum" placeholder="Ej: 1488-466-TD26"></div>
+          <div class="f-grupo"><label class="et">Fecha OC</label><input type="date" id="co-ocfecha"></div>
+        </div>
+        <div class="f-grupo"><label class="et">Descripción de la OC</label><textarea id="co-ocdesc"></textarea></div>
+      </div>
+      <div class="f-2col">
+        <div class="f-grupo"><label class="et">Estado del evento</label>
+          <div class="toggle-par" id="co-estev"><button type="button" data-v="Abierto" class="sel">Abierto</button><button type="button" data-v="Cerrado">✔ Cerrado</button></div></div>
+        <div class="f-grupo" id="co-cierre-grupo" style="display:none"><label class="et">Fecha de cierre <span class="req">*</span></label><input type="date" id="co-fcierre"></div>
+      </div>
+    </div>
+    <div class="modal-pie"><button class="btn peligro" id="co-eliminar" style="display:none;margin-right:auto">🗑 Eliminar</button><button class="btn" data-cerrar="modal-co">Cancelar</button><button class="btn primario" id="co-guardar">💾 Guardar evento</button></div>
+  </div>
+</div>
+
+<!-- ============ MODAL: AVANCE ============ -->
+<div class="modal-fondo" id="modal-av">
+  <div class="modal">
+    <div class="modal-cab"><h2>➕ Registrar avance<span class="sub-eq" id="av-ctx"></span></h2><button class="cerrar" data-cerrar="modal-av">✕</button></div>
+    <div class="modal-cuerpo">
+      <div class="f-2col">
+        <div class="f-grupo"><label class="et">Folio del expediente <span class="req">*</span></label><select id="av-folio"></select></div>
+        <div class="f-grupo"><label class="et">Fecha del hecho <span class="req">*</span></label><input type="date" id="av-fecha"></div>
+      </div>
+      <div class="f-grupo"><label class="et">Tipo de avance <span class="req">*</span></label><select id="av-tipo"></select></div>
+      <div class="f-grupo"><label class="et">Detalle</label><textarea id="av-detalle" placeholder="Detalle del avance (n° cotización, contacto, observaciones…)"></textarea></div>
+    </div>
+    <div class="modal-pie"><button class="btn" data-cerrar="modal-av">Cancelar</button><button class="btn primario" id="av-guardar">💾 Registrar avance</button></div>
+  </div>
+</div>
+
+<!-- ============ MODAL: DETALLE EQUIPO ============ -->
+<div class="modal-fondo" id="modal-det">
+  <div class="modal" style="max-width:880px">
+    <div class="modal-cab"><h2 id="det-tit"></h2><button class="cerrar" data-cerrar="modal-det">✕</button></div>
+    <div class="modal-cuerpo">
+      <div class="fila-flex" id="det-chips"></div>
+      <div class="det-acciones">
+        <button class="btn primario" id="det-mp">🔧 Registrar MP</button>
+        <button class="btn" id="det-pe">📋 Pendiente</button>
+        <button class="btn" id="det-co">🔩 Correctivo</button>
+      </div>
+      <div class="grid-campos" id="det-campos"></div>
+      <h3>Programación 2026</h3><div id="det-prog" class="fila-flex"></div>
+      <h3>Historial de mantenciones</h3><div id="det-hist"></div>
+      <h3>Pendientes</h3><div id="det-pend"></div>
+      <h3>Correctivos y bitácora</h3><div id="det-corr"></div>
+    </div>
+  </div>
+</div>
+
+<datalist id="dl-equipos"></datalist>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   SISTEMA DE GESTIÓN MP 2026 — Equipamiento Clínico HHHA
+   Programa HTML con la estructura y formularios del libro GestiónMP2026.
+   Datos ordenados desde Registros_GMP2026 (2026-06-15).
+   ===================================================================== */
+const DATOS = /*__DATOS__*/{};
+const HOY = new Date(2026,5,15);   /* fecha de referencia del sistema (15-06-2026) */
+const MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const CAUS30=['C1','C5','C6','C7','C8'], CAUSRE=['C2','C3','C4'];
+const REALIZ=['Si','Si-RA'], REPROG=['C1','C2','C3','C4','C5','C6','C7','C8'], OTRAS=['FS','No','NU','Baja'];
+const LS_KEY='gmp2026_estado_v1';
+
+/* ---------- ESTADO (copia de trabajo, persistida en el navegador) ---------- */
+let E = cargarEstado();
+function cargarEstado(){
+  try{ const g=localStorage.getItem(LS_KEY); if(g) return JSON.parse(g); }catch(e){}
+  return clon(DATOS);
+}
+function clon(o){ return JSON.parse(JSON.stringify(o)); }
+function guardar(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(E)); }catch(e){ toast('No se pudo guardar localmente','err'); } }
+
+/* ---------- HELPERS ---------- */
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+function esc(v){ return (v==null?'':String(v)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function diasEntre(a,b){ return Math.round((b-a)/86400000); }
+function parseFecha(s){ if(!s) return null; const p=String(s).slice(0,10).split('-'); return p.length===3?new Date(+p[0],+p[1]-1,+p[2]):null; }
+function fmtFecha(s){ const d=parseFecha(s); if(!d) return s||''; return String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+d.getFullYear(); }
+function isoSum(base,dias){ const d=base?parseFecha(base):new Date(HOY); d.setDate(d.getDate()+dias); return d.toISOString().slice(0,10); }
+function toast(msg,tipo){ const t=$('#toast'); t.textContent=msg; t.className='show '+(tipo||''); setTimeout(()=>t.className='',2600); }
+
+/* mapas de equipos por clave + índices por clave (rendimiento con miles de filas) */
+let EQ_MAP={}, IDX_MP={}, IDX_PE={}, IDX_CO={};
+function indexar(){
+  EQ_MAP={}; IDX_MP={}; IDX_PE={}; IDX_CO={};
+  E.equipos.forEach(e=>EQ_MAP[e.clave]=e);
+  E.mp.forEach((m,i)=>{ (IDX_MP[m.clave]=IDX_MP[m.clave]||[]).push(i); });
+  E.pendientes.forEach(p=>{ (IDX_PE[p.clave]=IDX_PE[p.clave]||[]).push(p); });
+  E.correctivos.forEach(c=>{ (IDX_CO[c.clave]=IDX_CO[c.clave]||[]).push(c); });
+}
+
+/* ---------- CÁLCULOS DERIVADOS (Vigilancia Paso 6, vigencia, rollups) ---------- */
+let DERIV={};   /* por índice de E.mp: {vigente, vigilancia, fechaLimite} */
+function calcular(){
+  indexar();
+  DERIV={};
+  const porClave=IDX_MP;   /* agrupados por clave en indexar() */
+  /* vigencia: 1 fila por (clave,mes); Planilla > App; con resultado > sin; fecha mayor */
+  const mejorPorCM={};
+  E.mp.forEach((m,i)=>{
+    const k=m.clave+'|'+m.mes; const cur=mejorPorCM[k];
+    const score=(m.origen==='Planilla'?2:0)+(m.resultado?1:0);
+    if(cur===undefined || score>mejorPorCM['_s'+k]){ mejorPorCM[k]=i; mejorPorCM['_s'+k]=score; }
+  });
+  const vigentes=new Set(Object.keys(mejorPorCM).filter(k=>!k.startsWith('_s')).map(k=>mejorPorCM[k]));
+  E.mp.forEach((m,i)=>{
+    const d={vigente:vigentes.has(i), vigilancia:'', fechaLimite:''};
+    const r=m.resultado;
+    if(CAUS30.includes(r)){
+      d.fechaLimite=isoSum(m.fecha,30);
+      const fm=parseFecha(m.fecha);
+      const resuelta=(porClave[m.clave]||[]).some(j=>{ const o=E.mp[j]; const fo=parseFecha(o.fecha); return REALIZ.includes(o.resultado)&&fo&&fm&&fo>=fm; });
+      if(resuelta) d.vigilancia='Resuelta';
+      else d.vigilancia = (HOY>parseFecha(d.fechaLimite))?'VENCIDA':'En plazo';
+    } else if(CAUSRE.includes(r)){
+      d.vigilancia='Espera reintegro';
+    }
+    DERIV[i]=d;
+  });
+}
+function rollupEquipo(clave){
+  let real=0,repro=0,ultAct=null,ultEst='',ultEstF=null,vig='';
+  (IDX_MP[clave]||[]).forEach(i=>{
+    const m=E.mp[i], d=DERIV[i];
+    if(d.vigente && REALIZ.includes(m.resultado)) real++;
+    if(d.vigente && REPROG.includes(m.resultado)) repro++;
+    const f=parseFecha(m.fecha); if(f&&(!ultAct||f>ultAct)) ultAct=f;
+    if(m.estadoEquipo&&f&&(!ultEstF||f>=ultEstF)){ ultEst=m.estadoEquipo; ultEstF=f; }
+    if(d.vigilancia==='VENCIDA') vig='⏳ Vencida';
+    else if(d.vigilancia==='Espera reintegro'&&vig!=='⏳ Vencida') vig='📦 Espera reintegro';
+    else if(d.vigilancia==='En plazo'&&!vig) vig='🗓 En plazo';
+  });
+  const corr=IDX_CO[clave]||[];
+  corr.forEach(c=>{ const f=parseFecha(c.fechaCierre||c.fechaDoc); if(c.estadoEquipo&&f&&(!ultEstF||f>=ultEstF)){ultEst=c.estadoEquipo;ultEstF=f;} if(c.estadoEvento==='Abierto'&&c.estadoEquipo==='No Operativo'&&!ultEst)ultEst='No Operativo'; });
+  const pend=(IDX_PE[clave]||[]).filter(p=>p.estado!=='Completado').length;
+  const corrAb=corr.filter(c=>c.estadoEvento==='Abierto').length;
+  return {real,repro,pend,corrAb,ultAct,ultEst:ultEst||'—',vig};
+}
+
+/* ---------- CUMPLIMIENTO + KPIs ---------- */
+function cumplimiento(){
+  const filas=MESES.map((m,idx)=>({mes:m,prog:0,conRes:0,real:0,repro:0,otras:0}));
+  /* programadas = marcas del plan (equipos.meses) */
+  E.equipos.forEach(e=> e.meses.forEach((v,idx)=>{ if(v) filas[idx].prog++; }));
+  E.mp.forEach((m,i)=>{ if(!DERIV[i].vigente) return; const f=filas[(m.mes||1)-1]; if(!f)return;
+    if(m.resultado){ f.conRes++;
+      if(REALIZ.includes(m.resultado)) f.real++;
+      else if(REPROG.includes(m.resultado)) f.repro++;
+      else if(OTRAS.includes(m.resultado)) f.otras++; }
+  });
+  filas.forEach(f=> f.pct = f.conRes? Math.round(f.real/f.conRes*100):null);
+  return filas;
+}
+function kpis(){
+  const cu=cumplimiento();
+  const tot=cu.reduce((a,f)=>({prog:a.prog+f.prog,conRes:a.conRes+f.conRes,real:a.real+f.real,repro:a.repro+f.repro,otras:a.otras+f.otras}),{prog:0,conRes:0,real:0,repro:0,otras:0});
+  let venc=0,plazo=0,esp=0;
+  E.mp.forEach((m,i)=>{ const v=DERIV[i].vigilancia; if(v==='VENCIDA')venc++; else if(v==='En plazo')plazo++; else if(v==='Espera reintegro')esp++; });
+  const reales=E.equipos.filter(e=>!e.disponible).length;
+  const dispo=E.equipos.filter(e=>e.disponible).length;
+  const noOp=E.equipos.filter(e=>!e.disponible && rollupEquipo(e.clave).ultEst==='No Operativo').length;
+  const corrAb=E.correctivos.filter(c=>c.estadoEvento==='Abierto').length;
+  const peAb=E.pendientes.filter(p=>p.estado!=='Completado').length;
+  const peAtr=E.pendientes.filter(p=>p.estado!=='Completado'&&parseFecha(p.compromiso)&&HOY>parseFecha(p.compromiso)).length;
+  return {cu,tot,venc,plazo,esp,reales,dispo,noOp,corrAb,peAb,peAtr,
+          pctGlobal: tot.conRes?Math.round(tot.real/tot.conRes*100):0};
+}
+
+/* ===================== RENDER: TABLERO ===================== */
+function kpiCard(et,val,pie,cls){ return `<div class="kpi ${cls||''}"><div class="et">${et}</div><div class="val">${val}</div>${pie?`<div class="pie">${pie}</div>`:''}</div>`; }
+function renderTablero(){
+  const k=kpis();
+  $('#tablero-sub').innerHTML=`Generado el ${fmtFecha('2026-06-15')} · Datos ordenados desde <strong>Registros_GMP2026</strong> · Todas las cifras se recalculan solas`;
+  $('#kpi-parque').innerHTML =
+    kpiCard('Equipos en la base', k.reales, k.dispo+' carpetas disponibles', '')+
+    kpiCard('Mantenciones programadas', k.tot.prog, 'plan anual 2026','teal')+
+    kpiCard('MP con resultado', k.tot.conRes, 'mantenciones ya evaluadas','')+
+    kpiCard('MP realizadas (Si + Si-RA)', k.tot.real, 'ejecutadas conformes','verde');
+  $('#kpi-vigilancia').innerHTML =
+    kpiCard('⏳ Reprogramaciones VENCIDAS', k.venc, '>30 días sin resolver','rojo')+
+    kpiCard('🗓 Reprogramaciones en plazo', k.plazo, 'dentro de los 30 días','ambar')+
+    kpiCard('📦 Espera de reintegro', k.esp, 'C2 / C3 / C4','morado');
+  $('#kpi-operatividad').innerHTML =
+    kpiCard('🔴 Equipos No Operativos', k.noOp, 'según último estado','rojo')+
+    kpiCard('📂 Correctivos abiertos', k.corrAb, 'expedientes en curso','ambar')+
+    kpiCard('📋 Pendientes abiertos', k.peAb, k.peAtr+' atrasados','')+
+    kpiCard('🔴 Pendientes atrasados', k.peAtr, 'compromiso vencido','rojo');
+  /* anillo */
+  const an=$('#anillo-cump'); an.style.setProperty('--p',k.pctGlobal); an.style.position='relative';
+  an.style.setProperty('--c', k.pctGlobal>=80?'var(--verde)':k.pctGlobal>=50?'var(--ambar)':'var(--rojo)');
+  $('#anillo-val').textContent=k.pctGlobal+'%';
+  $('#leyenda-cump').innerHTML=
+    `<div><span class="chip verde">Realizadas</span> ${k.tot.real}</div>
+     <div><span class="chip ambar">Reprogramadas</span> ${k.tot.repro}</div>
+     <div><span class="chip rojo">Otras (FS/No/NU/Baja)</span> ${k.tot.otras}</div>
+     <div style="margin-top:6px;color:var(--gris-4)">% Cumplimiento = realizadas / con resultado = <strong>${k.tot.real}/${k.tot.conRes}</strong></div>
+     <div style="color:var(--gris-4)">Avance del plan = con resultado / programadas = <strong>${k.tot.prog?Math.round(k.tot.conRes/k.tot.prog*100):0}%</strong></div>`;
+  /* badges nav */
+  $('#b-equipos').textContent=k.reales; $('#b-equipos').style.display='inline-block';
+  $('#b-mp').textContent=E.mp.length; $('#b-mp').style.display='inline-block';
+  $('#b-pend').textContent=k.peAb; $('#b-pend').style.display=k.peAb?'inline-block':'none';
+  $('#b-corr').textContent=k.corrAb; $('#b-corr').style.display=k.corrAb?'inline-block':'none';
+  $('#meta-datos').textContent=k.reales+' equipos · '+E.mp.length+' mantenciones';
+}
+
+/* chip helpers para códigos */
+function chipProg(v){ const m={X:'azul',R:'ambar',RA:'morado',PM:'cian'}; return v?`<span class="chip ${m[v]||'gris'}">${esc(v)}</span>`:''; }
+function chipRes(v){ if(!v)return ''; let c='gris'; if(v==='Si')c='verde'; else if(v==='Si-RA')c='teal'; else if(v[0]==='C')c='ambar'; else if(['FS','No'].includes(v))c='rojo'; else if(v==='NU')c='morado'; else if(v==='Baja')c='negro'; return `<span class="chip ${c}">${esc(v)}</span>`; }
+function chipVig(v){ if(!v)return ''; const m={'VENCIDA':'rojo','En plazo':'ambar','Espera reintegro':'morado','Resuelta':'verde','⏳ Vencida':'rojo','📦 Espera reintegro':'morado','🗓 En plazo':'ambar'}; return `<span class="chip ${m[v]||'gris'}">${esc(v)}</span>`; }
+function chipEst(v){ if(!v||v==='—')return '<span style="color:var(--gris-4)">—</span>'; const m={'Operativo':'verde','No Operativo':'rojo','Servicio Técnico':'ambar'}; return `<span class="chip ${m[v]||'gris'}">${esc(v)}</span>`; }
+
+/* ===================== RENDER: tablas genéricas con paginación ===================== */
+const PAG={eq:{p:0,pp:100},mp:{p:0,pp:100}};
+function pagina(arr,key){ const c=PAG[key]; if(c.pp==='all')return {rows:arr,tot:arr.length,desde:1,hasta:arr.length,np:1}; const pp=+c.pp; const np=Math.max(1,Math.ceil(arr.length/pp)); c.p=Math.min(c.p,np-1); const ini=c.p*pp; return {rows:arr.slice(ini,ini+pp),tot:arr.length,desde:arr.length?ini+1:0,hasta:Math.min(ini+pp,arr.length),np}; }
+
+/* ===================== EQUIPOS ===================== */
+const TH_EQ=['Equipo','Serie','Inventario','Servicio','Ubicación','Estado','MP','Reprog.','Pend.','Vigilancia','Últ. actividad'];
+function filtEquipos(){
+  const q=$('#bus-eq').value.toLowerCase().trim();
+  const fv=$('#fil-eq-vig').value, fe=$('#fil-eq-est').value;
+  return E.equipos.map(e=>({e,r:rollupEquipo(e.clave)})).filter(({e,r})=>{
+    if(fv){ if(fv.includes('Vencida')&&r.vig!=='⏳ Vencida')return false; if(fv.includes('Espera')&&r.vig!=='📦 Espera reintegro')return false; if(fv.includes('En plazo')&&r.vig!=='🗓 En plazo')return false; }
+    if(fe && r.ultEst!==fe) return false;
+    if(!q) return true;
+    return [e.equipo,e.serie,e.inventario,e.servicio,e.ubicacion,e.marca,e.modelo,e.clave].join(' ').toLowerCase().includes(q);
+  });
+}
+function renderEquipos(){
+  $('#th-eq').innerHTML=TH_EQ.map(h=>`<th>${h}</th>`).join('');
+  const datos=filtEquipos();
+  const pg=pagina(datos,'eq');
+  $('#tb-eq').innerHTML=pg.rows.map(({e,r})=>`<tr class="clic ${e.disponible?'dispo':''}" data-clave="${esc(e.clave)}">
+    <td>${esc(e.equipo)}${e.disponible?' <span class="chip gris">disponible</span>':''}</td>
+    <td>${esc(e.serie||'—')}</td><td>${esc(e.inventario||'—')}</td><td>${esc(e.servicio)}</td><td>${esc(e.ubicacion)}</td>
+    <td>${chipEst(r.ultEst)}</td><td class="num">${r.real}</td><td class="num">${r.repro}</td>
+    <td class="num">${r.pend||''}</td><td>${chipVig(r.vig)}</td><td>${r.ultAct?fmtFecha(r.ultAct.toISOString()):'—'}</td></tr>`).join('')
+    || '<tr><td colspan="11" style="text-align:center;padding:24px;color:var(--gris-4)">Sin resultados</td></tr>';
+  $('#eq-total').textContent=E.equipos.length+' filas';
+  $('#cont-eq').textContent=datos.length+' equipos';
+  $('#eq-info').textContent=`${pg.desde}–${pg.hasta} de ${pg.tot}`;
+  $('#eq-prev').disabled=PAG.eq.p<=0; $('#eq-next').disabled=PAG.eq.p>=pg.np-1;
+  $$('#tb-eq tr.clic').forEach(tr=>tr.onclick=()=>abrirDetalle(tr.dataset.clave));
+}
+
+/* ===================== MP_REGISTRO ===================== */
+const TH_MP=['Fecha','Equipo','Servicio','Mes','Prog.','Resultado','Ejecutor','Origen','Vigente','Límite 30d','Vigilancia'];
+function filtMP(){
+  const q=$('#bus-mp').value.toLowerCase().trim();
+  const fm=$('#fil-mp-mes').value, fr=$('#fil-mp-res').value, fv=$('#fil-mp-vig').value;
+  return E.mp.map((m,i)=>({m,i,d:DERIV[i]})).filter(({m,i,d})=>{
+    if(fm && String(m.mes)!==fm) return false;
+    if(fr && m.resultado!==fr) return false;
+    if(fv && d.vigilancia!==fv) return false;
+    if(!q) return true;
+    return [m.equipo,m.clave,m.ejecutor,m.servicio,m.observaciones].join(' ').toLowerCase().includes(q);
+  }).sort((a,b)=> (a.m.fecha<b.m.fecha?1:-1));
+}
+function renderMP(){
+  $('#th-mp').innerHTML=TH_MP.map(h=>`<th>${h}</th>`).join('');
+  const datos=filtMP(); const pg=pagina(datos,'mp');
+  $('#tb-mp').innerHTML=pg.rows.map(({m,i,d})=>`<tr class="clic" data-i="${i}">
+    <td>${fmtFecha(m.fecha)}</td><td>${esc(m.equipo)}<div style="font-size:.72rem;color:var(--gris-4)">${esc(m.clave)}</div></td>
+    <td>${esc(m.servicio)}</td><td class="num">${m.mes||''}</td><td>${chipProg(m.programacion)}</td>
+    <td>${chipRes(m.resultado)}</td><td>${esc(m.ejecutor||'—')}</td><td>${esc(m.origen)}</td>
+    <td>${d.vigente?'Sí':'<span style="color:var(--gris-4)">No</span>'}</td><td>${d.fechaLimite?fmtFecha(d.fechaLimite):''}</td><td>${chipVig(d.vigilancia)}</td></tr>`).join('')
+    || '<tr><td colspan="11" style="text-align:center;padding:24px;color:var(--gris-4)">Sin resultados</td></tr>';
+  $('#mp-total').textContent=E.mp.length+' registros';
+  $('#cont-mp').textContent=datos.length+' mantenciones';
+  $('#mp-info').textContent=`${pg.desde}–${pg.hasta} de ${pg.tot}`;
+  $('#mp-prev').disabled=PAG.mp.p<=0; $('#mp-next').disabled=PAG.mp.p>=pg.np-1;
+  $$('#tb-mp tr.clic').forEach(tr=>tr.onclick=()=>abrirMP(+tr.dataset.i));
+}
+
+/* ===================== PENDIENTES ===================== */
+function urgenciaPend(p){
+  if(p.estado==='Completado') return {txt:'✅ Completado',cls:'verde',dias:0};
+  const c=parseFecha(p.compromiso); if(!c) return {txt:'Sin fecha',cls:'gris',dias:0};
+  const dd=diasEntre(c,HOY);
+  if(dd>0) return {txt:'🔴 Atrasado',cls:'rojo',dias:dd};
+  if(dd>=-2) return {txt:'🟡 Por vencer',cls:'ambar',dias:dd};
+  return {txt:'🟢 A tiempo',cls:'verde',dias:dd};
+}
+function renderPendientes(){
+  $('#th-pe').innerHTML=['ID','Equipo','Tipo','Compromiso','Resp. Ejecutivo','Estado','Urgencia','Atraso'].map(h=>`<th>${h}</th>`).join('');
+  const q=$('#bus-pe').value.toLowerCase().trim(), fe=$('#fil-pe-est').value;
+  const datos=E.pendientes.filter(p=>{ if(fe&&p.estado!==fe)return false; if(!q)return true; return [p.equipo,p.clave,p.tipo,p.descripcion,p.respEje].join(' ').toLowerCase().includes(q); });
+  $('#tb-pe').innerHTML=datos.map(p=>{ const u=urgenciaPend(p); return `<tr class="clic" data-id="${esc(p.id)}">
+    <td>${esc(p.id)}</td><td>${esc(p.equipo)}<div style="font-size:.72rem;color:var(--gris-4)">${esc(p.clave)}</div></td>
+    <td>${esc(p.tipo)}</td><td>${fmtFecha(p.compromiso)}</td><td>${esc(p.respEje||'—')}</td>
+    <td>${esc(p.estado)}</td><td><span class="chip ${u.cls}">${u.txt}</span></td><td class="num">${u.dias>0?u.dias+'d':''}</td></tr>`; }).join('')
+    || '<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--gris-4)">Sin pendientes</td></tr>';
+  const ab=E.pendientes.filter(p=>p.estado!=='Completado').length;
+  const atr=E.pendientes.filter(p=>{const u=urgenciaPend(p);return u.cls==='rojo';}).length;
+  $('#pe-total').textContent=E.pendientes.length;
+  $('#cont-pe').textContent=datos.length+' pendientes';
+  $('#pe-metricas').innerHTML=`<span class="chip gris">Total ${E.pendientes.length}</span><span class="chip ambar">Abiertos ${ab}</span><span class="chip rojo">Atrasados ${atr}</span>
+    <span style="flex:1"></span><button class="btn primario mini" id="btn-nuevo-pe">＋ Nuevo pendiente</button>`;
+  $('#btn-nuevo-pe').onclick=()=>abrirPE(null,'');
+  $$('#tb-pe tr.clic').forEach(tr=>tr.onclick=()=>abrirPE(tr.dataset.id));
+}
+
+/* ===================== CORRECTIVOS ===================== */
+function renderCorrectivos(){
+  $('#th-co').innerHTML=['ID','Equipo','Tipo','Folio SIGEM','Fecha Doc.','Técnico','Empresa','Estado','Días ciclo'].map(h=>`<th>${h}</th>`).join('');
+  const q=$('#bus-co').value.toLowerCase().trim(), fe=$('#fil-co-est').value;
+  const datos=E.correctivos.filter(c=>{ if(fe&&c.estadoEvento!==fe)return false; if(!q)return true; return [c.equipo,c.clave,c.folio,c.tecnico,c.empresa,c.requerimiento].join(' ').toLowerCase().includes(q); });
+  $('#tb-co').innerHTML=datos.map(c=>{ const ini=parseFecha(c.fechaDoc), fin=parseFecha(c.fechaCierre)||HOY; const dias=ini?diasEntre(ini,fin):''; return `<tr class="clic" data-id="${esc(c.id)}">
+    <td>${esc(c.id)}</td><td>${esc(c.equipo)}<div style="font-size:.72rem;color:var(--gris-4)">${esc(c.clave)}</div></td>
+    <td>${esc(c.tipoEvento)}</td><td>${esc(c.folio)}</td><td>${fmtFecha(c.fechaDoc)}</td><td>${esc(c.tecnico||'—')}</td>
+    <td>${esc(c.empresa||'—')}</td><td><span class="chip ${c.estadoEvento==='Cerrado'?'verde':'ambar'}">${esc(c.estadoEvento)}</span></td><td class="num">${dias}</td></tr>`; }).join('')
+    || '<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--gris-4)">Sin eventos correctivos</td></tr>';
+  $('#co-total').textContent=E.correctivos.length;
+  $('#cont-co').textContent=datos.length+' eventos';
+  $$('#tb-co tr.clic').forEach(tr=>tr.onclick=()=>abrirCO(tr.dataset.id));
+}
+
+/* ===================== AVANCES ===================== */
+function renderAvances(){
+  $('#th-av').innerHTML=['Fecha','Folio SIGEM','Equipo','Tipo de Avance','Detalle','Registrado'].map(h=>`<th>${h}</th>`).join('');
+  const q=$('#bus-av').value.toLowerCase().trim();
+  const datos=E.avances.map(a=>({a,eq:(EQ_MAP[a.clave]||{}).equipo||''})).filter(({a,eq})=>{ if(!q)return true; return [a.folio,eq,a.tipo,a.detalle].join(' ').toLowerCase().includes(q); }).sort((x,y)=>x.a.fecha<y.a.fecha?1:-1);
+  $('#tb-av').innerHTML=datos.map(({a,eq})=>`<tr><td>${fmtFecha(a.fecha)}</td><td>${esc(a.folio)}</td><td>${esc(eq)}</td>
+    <td><span class="chip azul">${esc(a.tipo)}</span></td><td style="white-space:normal;max-width:420px">${esc(a.detalle)}</td><td>${fmtFecha(a.fechaRegistro)}</td></tr>`).join('')
+    || '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--gris-4)">Sin avances</td></tr>';
+  $('#av-total').textContent=E.avances.length;
+  $('#cont-av').textContent=datos.length+' avances';
+}
+
+/* ===================== CUMPLIMIENTO ===================== */
+function renderCumplimiento(){
+  const cu=cumplimiento();
+  const max=Math.max(1,...cu.map(f=>f.prog));
+  $('#grafico-cump').innerHTML=`<div style="display:flex;gap:6px;align-items:flex-end;height:200px;padding:10px 0;border-bottom:2px solid var(--gris-3)">
+    ${cu.map(f=>{ const h=v=>Math.round(v/max*170); return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;justify-content:flex-end" title="${f.mes}: ${f.real}/${f.conRes}">
+      <div style="font-size:.7rem;color:var(--gris-4)">${f.pct!=null?f.pct+'%':''}</div>
+      <div style="display:flex;gap:2px;align-items:flex-end;height:170px">
+        <div style="width:9px;background:var(--azul-cl);height:${h(f.prog)}px" title="Programadas ${f.prog}"></div>
+        <div style="width:9px;background:var(--verde);height:${h(f.real)}px" title="Realizadas ${f.real}"></div>
+        <div style="width:9px;background:var(--ambar);height:${h(f.repro)}px" title="Reprogramadas ${f.repro}"></div>
+      </div></div>`; }).join('')}
+  </div>
+  <div class="fila-flex" style="justify-content:center;margin-top:8px;font-size:.78rem">
+    <span><span class="chip azul">Programadas</span></span><span><span class="chip verde">Realizadas</span></span><span><span class="chip ambar">Reprogramadas</span></span></div>
+  <div style="display:flex;gap:6px;margin-top:4px">${cu.map(f=>`<div style="flex:1;text-align:center;font-size:.68rem;color:var(--gris-4)">${f.mes.slice(0,3)}</div>`).join('')}</div>`;
+  $('#th-cu').innerHTML=['Mes','Programadas','Con Resultado','Realizadas','Reprogramadas','Otras','% Cumplimiento'].map(h=>`<th>${h}</th>`).join('');
+  $('#tb-cu').innerHTML=cu.map(f=>`<tr><td>${f.mes}</td><td class="num">${f.prog}</td><td class="num">${f.conRes}</td>
+    <td class="num">${f.real}</td><td class="num">${f.repro}</td><td class="num">${f.otras}</td>
+    <td class="num">${f.pct!=null?`<span class="chip ${f.pct>=80?'verde':f.pct>=50?'ambar':'rojo'}">${f.pct}%</span>`:'—'}</td></tr>`).join('');
+}
+
+/* ===================== LISTAS ===================== */
+function renderListas(){
+  const L=E.listas; const nombres={ejecutores:'Ejecutores',empresas:'Empresas',tiposPendiente:'Tipos de pendiente',tiposEvento:'Tipos de evento',tiposCompra:'Tipos de compra',estadosEquipo:'Estados de equipo',tiposAvance:'Tipos de avance'};
+  $('#cat-listas').innerHTML=Object.keys(nombres).map(k=>`<div><h3>${nombres[k]}</h3><table class="cod">${L[k].map(v=>`<tr><td>${esc(v)}</td></tr>`).join('')}</table></div>`).join('');
+}
+
+/* ===================== DETALLE EQUIPO ===================== */
+let DET_CLAVE=null;
+function abrirDetalle(clave){
+  const e=EQ_MAP[clave]; if(!e)return; DET_CLAVE=clave; const r=rollupEquipo(clave);
+  $('#det-tit').textContent=e.equipo+(e.serie?' · '+e.serie:'');
+  $('#det-chips').innerHTML=`<span class="chip azul">${esc(e.servicio)}</span>${chipEst(r.ultEst)}${chipVig(r.vig)}${e.disponible?'<span class="chip gris">Carpeta disponible</span>':''}`;
+  const campos=[['Clave',e.clave],['N° Carpeta',e.carpeta],['N° Inventario',e.inventario||'—'],['Serie',e.serie||'—'],['Marca',e.marca],['Modelo',e.modelo],['Unidad',e.unidad],['Ubicación',e.ubicacion],['Procedencia',e.procedencia],['Año',e.anio],['Vida útil',e.vidaUtil],['Clasificación',e.clasificacion],['MP realizadas',r.real],['Reprogramadas',r.repro],['Pendientes',r.pend],['Correctivos abiertos',r.corrAb]];
+  $('#det-campos').innerHTML=campos.map(([et,vl])=>`<div class="campo"><div class="et">${et}</div><div class="vl">${esc(vl===''||vl==null?'—':vl)}</div></div>`).join('');
+  $('#det-prog').innerHTML=MESES.map((m,i)=>`<div style="text-align:center;min-width:54px"><div style="font-size:.68rem;color:var(--gris-4)">${m.slice(0,3)}</div>${chipProg(e.meses[i])||'<span style="color:var(--gris-3)">·</span>'}</div>`).join('');
+  const hist=E.mp.map((m,i)=>({m,i})).filter(({m})=>m.clave===clave).sort((a,b)=>a.m.fecha<b.m.fecha?1:-1);
+  $('#det-hist').innerHTML=hist.length?`<div class="timeline">${hist.map(({m,i})=>`<div class="tl-item"><div class="tl-fecha">${fmtFecha(m.fecha)} · ${esc(m.origen)} ${chipProg(m.programacion)} ${chipRes(m.resultado)} ${chipVig(DERIV[i].vigilancia)}</div>${m.ejecutor?'<div>'+esc(m.ejecutor)+'</div>':''}${m.observaciones?'<div style="font-size:.82rem;color:var(--gris-5)">'+esc(m.observaciones)+'</div>':''}</div>`).join('')}</div>`:'<p class="sub">Sin mantenciones registradas.</p>';
+  const pend=E.pendientes.filter(p=>p.clave===clave);
+  $('#det-pend').innerHTML=pend.length?pend.map(p=>{const u=urgenciaPend(p);return `<div class="log-it" style="border-color:var(--ambar)"><strong>${esc(p.tipo)}</strong> — ${esc(p.descripcion||'')} <span class="chip ${u.cls}">${u.txt}</span> <span style="font-size:.74rem;color:var(--gris-4)">compromiso ${fmtFecha(p.compromiso)}</span></div>`;}).join(''):'<p class="sub">Sin pendientes.</p>';
+  const corr=E.correctivos.filter(c=>c.clave===clave);
+  $('#det-corr').innerHTML=corr.length?corr.map(c=>{ const av=E.avances.filter(a=>a.folio===c.folio).sort((x,y)=>x.fecha<y.fecha?1:-1); return `<div class="log-it"><strong>${esc(c.id)} · ${esc(c.tipoEvento)}</strong> — Folio ${esc(c.folio)} <span class="chip ${c.estadoEvento==='Cerrado'?'verde':'ambar'}">${esc(c.estadoEvento)}</span><div style="font-size:.82rem">${esc(c.requerimiento||'')}</div>${av.length?'<div class="timeline" style="margin-top:6px">'+av.map(a=>`<div class="tl-item"><div class="tl-fecha">${fmtFecha(a.fecha)} · ${esc(a.tipo)}</div>${a.detalle?'<div style="font-size:.8rem">'+esc(a.detalle)+'</div>':''}</div>`).join('')+'</div>':''}</div>`; }).join(''):'<p class="sub">Sin eventos correctivos.</p>';
+  $('#det-mp').onclick=()=>{cerrar('modal-det');abrirMP(null,clave);};
+  $('#det-pe').onclick=()=>{cerrar('modal-det');abrirPE(null,clave);};
+  $('#det-co').onclick=()=>{cerrar('modal-det');abrirCO(null,clave);};
+  abrir('modal-det');
+}
+
+/* ===================== UTIL MODALES ===================== */
+function abrir(id){ $('#'+id).classList.add('abierto'); }
+function cerrar(id){ $('#'+id).classList.remove('abierto'); }
+function setToggle(cont,val){ $$('#'+cont+' button').forEach(b=>b.classList.toggle('sel', b.dataset.v===String(val))); }
+function getToggle(cont){ const b=$('#'+cont+' button.sel'); return b?b.dataset.v:''; }
+function opts(arr,sel,ph){ return (ph?`<option value="">${ph}</option>`:'')+arr.map(v=>`<option ${v===sel?'selected':''}>${esc(v)}</option>`).join(''); }
+
+/* ===================== FORM: MP ===================== */
+let MP_EDIT=null;
+function abrirMP(idx,clavePre){
+  MP_EDIT=idx;
+  const L=E.listas;
+  $('#mp-res').innerHTML='<option value="">— Seleccionar —</option>'+L.resultados.map(v=>`<option>${v}</option>`).join('');
+  $('#mp-ejec').innerHTML='<option value="">— Seleccionar —</option>'+L.ejecutores.map(v=>`<option>${v}</option>`).join('');
+  $('#mp-eliminar').style.display=idx!=null?'inline-flex':'none';
+  if(idx!=null){ const m=E.mp[idx];
+    $('#mp-clave').value=m.clave; $('#mp-fecha').value=m.fecha; $('#mp-prog').value=m.programacion;
+    $('#mp-res').value=m.resultado; $('#mp-ejec').value=m.ejecutor; setToggle('mp-origen',m.origen);
+    $('#mp-obs').value=m.observaciones; setToggle('mp-estado',m.estadoEquipo); setToggle('mp-tipo',m.tipoRegistro);
+    $('#mp-eq-nom').textContent=' · '+m.equipo;
+  } else {
+    $('#mp-clave').value=clavePre||''; $('#mp-fecha').value=HOY.toISOString().slice(0,10);
+    $('#mp-prog').value=''; $('#mp-res').value=''; $('#mp-ejec').value=''; setToggle('mp-origen','App');
+    $('#mp-obs').value=''; setToggle('mp-estado',''); setToggle('mp-tipo','Borrador');
+    $('#mp-eq-nom').textContent= clavePre&&EQ_MAP[clavePre]?' · '+EQ_MAP[clavePre].equipo:'';
+  }
+  hintMP(); abrir('modal-mp');
+}
+function hintMP(){ const r=$('#mp-res').value; const h=$('#mp-hint'); let t='',c='aviso';
+  if(CAUS30.includes(r)){ t=`⏳ Reprogramación con <strong>plazo de 30 días</strong>. Límite: <strong>${fmtFecha(isoSum($('#mp-fecha').value,30))}</strong>. Registrar luego un «Si» del mismo equipo la marcará Resuelta.`; c='aviso ambar'; }
+  else if(CAUSRE.includes(r)){ t='📦 Causal de <strong>espera de reintegro</strong> (C2/C3/C4): no se fija nueva fecha; se registra al reintegrarse el equipo.'; c='aviso'; }
+  else if(REALIZ.includes(r)){ t='✅ Mantención realizada.'; c='aviso verde'; }
+  h.innerHTML = t?`<div class="hint ${c.replace('aviso','')||''}" style="background:${t&&c.includes('ambar')?'var(--ambar-cl)':c.includes('verde')?'var(--verde-cl)':'var(--azul-cl)'};">${t}</div>`:''; }
+function guardarMP(){
+  const clave=$('#mp-clave').value.trim();
+  if(!EQ_MAP[clave]){ toast('Selecciona un equipo válido (clave)','err'); return; }
+  if(!$('#mp-fecha').value){ toast('Falta la fecha','err'); return; }
+  if(!$('#mp-prog').value){ toast('Falta la programación','err'); return; }
+  if(!$('#mp-res').value){ toast('Falta el resultado','err'); return; }
+  const eq=EQ_MAP[clave];
+  const obj={ fecha:$('#mp-fecha').value, clave, equipo:eq.equipo, servicio:eq.servicio,
+    mes:parseFecha($('#mp-fecha').value).getMonth()+1, origen:getToggle('mp-origen')||'App',
+    programacion:$('#mp-prog').value, ejecutor:$('#mp-ejec').value, resultado:$('#mp-res').value,
+    observaciones:$('#mp-obs').value.trim(), estadoEquipo:getToggle('mp-estado'),
+    tipoRegistro:getToggle('mp-tipo')||'Borrador', gestionPendiente:'' };
+  if(MP_EDIT!=null) E.mp[MP_EDIT]=obj; else E.mp.push(obj);
+  persistirYrender(); cerrar('modal-mp'); toast('Mantención guardada','ok');
+}
+
+/* ===================== FORM: PENDIENTE ===================== */
+let PE_EDIT=null, PE_TAREAS=[], PE_LOG='';
+function abrirPE(id,clavePre){
+  const L=E.listas;
+  $('#pe-tipo').innerHTML=opts(L.tiposPendiente,'','— Seleccionar —');
+  $('#pe-radm').innerHTML=opts(L.ejecutores,'','— Seleccionar —');
+  $('#pe-reje').innerHTML=opts(L.ejecutores,'','— Seleccionar —');
+  const p=id?E.pendientes.find(x=>x.id===id):null; PE_EDIT=p;
+  $('#pe-eliminar').style.display=p?'inline-flex':'none';
+  if(p){ $('#pe-clave').value=p.clave; $('#pe-tipo').value=p.tipo; $('#pe-fecha').value=p.compromiso;
+    setToggle('pe-estado',p.estado); $('#pe-desc').value=p.descripcion; PE_TAREAS=(p.tareas||[]).map(t=>({t:typeof t==='string'?t:t.t,hecha:typeof t==='object'?t.hecha:false}));
+    $('#pe-radm').value=p.respAdm; $('#pe-reje').value=p.respEje; PE_LOG=p.gestiones||'';
+    $('#pe-eq-nom').textContent=' · '+p.equipo;
+  } else { $('#pe-clave').value=clavePre||''; $('#pe-tipo').value=''; $('#pe-fecha').value=isoSum(null,3);
+    setToggle('pe-estado','Abierto'); $('#pe-desc').value=''; PE_TAREAS=[]; PE_LOG='';
+    $('#pe-radm').value='Cristián Beltrán Oviedo'; $('#pe-reje').value='';
+    $('#pe-eq-nom').textContent= clavePre&&EQ_MAP[clavePre]?' · '+EQ_MAP[clavePre].equipo:''; }
+  pintarTareas(); pintarLog(); abrir('modal-pe');
+}
+function pintarTareas(){ $('#pe-tareas').innerHTML=PE_TAREAS.map((x,i)=>`<div class="tarea-it ${x.hecha?'hecha':''}"><input type="checkbox" ${x.hecha?'checked':''} data-i="${i}"><span>${esc(x.t)}</span><button data-del="${i}">✕</button></div>`).join('');
+  $$('#pe-tareas input').forEach(c=>c.onchange=()=>{PE_TAREAS[+c.dataset.i].hecha=c.checked;pintarTareas();});
+  $$('#pe-tareas button').forEach(b=>b.onclick=()=>{PE_TAREAS.splice(+b.dataset.del,1);pintarTareas();}); }
+function pintarLog(){ const arr=PE_LOG?PE_LOG.split('\n').filter(Boolean):[]; $('#pe-log').innerHTML=arr.map(l=>`<div class="log-it">${esc(l)}</div>`).join(''); }
+function guardarPE(){
+  const clave=$('#pe-clave').value.trim();
+  if(!EQ_MAP[clave]){ toast('Selecciona un equipo válido','err'); return; }
+  if(!$('#pe-tipo').value){ toast('Falta el tipo de pendiente','err'); return; }
+  if(!$('#pe-fecha').value){ toast('Falta la fecha de compromiso','err'); return; }
+  const eq=EQ_MAP[clave]; const estado=getToggle('pe-estado')||'Abierto';
+  const obj={ id: PE_EDIT?PE_EDIT.id:('P-'+(E.pendientes.length+1)), creado: PE_EDIT?PE_EDIT.creado:HOY.toISOString().slice(0,10),
+    clave, equipo:eq.equipo, tipo:$('#pe-tipo').value, descripcion:$('#pe-desc').value.trim(),
+    compromiso:$('#pe-fecha').value, respAdm:$('#pe-radm').value, respEje:$('#pe-reje').value,
+    tareas:PE_TAREAS, gestiones:PE_LOG, esperaDe:PE_EDIT?PE_EDIT.esperaDe:'', estado,
+    completado: estado==='Completado'?(PE_EDIT&&PE_EDIT.completado?PE_EDIT.completado:HOY.toISOString().slice(0,10)):'' };
+  if(PE_EDIT){ const i=E.pendientes.findIndex(x=>x.id===PE_EDIT.id); E.pendientes[i]=obj; } else E.pendientes.push(obj);
+  persistirYrender(); cerrar('modal-pe'); toast('Pendiente guardado','ok');
+}
+
+/* ===================== FORM: CORRECTIVO ===================== */
+let CO_EDIT=null;
+function abrirCO(id,clavePre){
+  const L=E.listas;
+  $('#co-tec').innerHTML=opts(L.ejecutores,'','— Seleccionar —');
+  $('#co-iresp').innerHTML=opts(L.ejecutores,'','— Seleccionar —');
+  $('#co-empresa').innerHTML=opts(L.empresas,'','— Seleccionar —');
+  const c=id?E.correctivos.find(x=>x.id===id):null; CO_EDIT=c;
+  $('#co-eliminar').style.display=c?'inline-flex':'none';
+  if(c){ $('#co-clave').value=c.clave; $('#co-tipo').value=c.tipoEvento; $('#co-req').value=c.requerimiento;
+    $('#co-fdoc').value=c.fechaDoc; $('#co-folio').value=c.folio; $('#co-tec').value=c.tecnico;
+    $('#co-esteq').value=c.estadoEquipo||'Operativo'; $('#co-compra').value=c.tipoCompra;
+    $('#co-inum').value=c.informeNum; $('#co-ifecha').value=c.informeFecha; $('#co-iresp').value=c.informeResp;
+    $('#co-empresa').value=c.empresa; $('#co-ocnum').value=c.ocNum; $('#co-ocfecha').value=c.ocFecha; $('#co-ocdesc').value=c.ocDesc;
+    setToggle('co-estev',c.estadoEvento); $('#co-fcierre').value=c.fechaCierre; $('#co-eq-nom').textContent=' · '+c.equipo;
+  } else { ['co-req','co-folio','co-inum','co-ocnum','co-ocdesc'].forEach(k=>$('#'+k).value='');
+    $('#co-clave').value=clavePre||''; $('#co-tipo').value='Orden de Trabajo'; $('#co-fdoc').value=HOY.toISOString().slice(0,10);
+    $('#co-tec').value=''; $('#co-esteq').value='No Operativo'; $('#co-compra').value=''; ['co-ifecha','co-ocfecha','co-fcierre'].forEach(k=>$('#'+k).value='');
+    $('#co-iresp').value=''; $('#co-empresa').value=''; setToggle('co-estev','Abierto');
+    $('#co-eq-nom').textContent= clavePre&&EQ_MAP[clavePre]?' · '+EQ_MAP[clavePre].equipo:''; }
+  toggleCompra(); toggleCierre(); abrir('modal-co');
+}
+function toggleCompra(){ $('#co-compra-det').style.display=$('#co-compra').value?'flex':'none'; }
+function toggleCierre(){ $('#co-cierre-grupo').style.display=getToggle('co-estev')==='Cerrado'?'flex':'none'; }
+function guardarCO(){
+  const clave=$('#co-clave').value.trim();
+  if(!EQ_MAP[clave]){ toast('Selecciona un equipo válido','err'); return; }
+  if(!$('#co-fdoc').value){ toast('Falta la fecha del documento','err'); return; }
+  if(!$('#co-folio').value.trim()){ toast('Falta el folio SIGEM','err'); return; }
+  const eq=EQ_MAP[clave]; const estadoEv=getToggle('co-estev')||'Abierto';
+  if(estadoEv==='Cerrado'&&!$('#co-fcierre').value){ toast('Falta la fecha de cierre','err'); return; }
+  const pre=$('#co-tipo').value.startsWith('Reporte')?'RS':'OT';
+  const obj={ id: CO_EDIT?CO_EDIT.id:(pre+'-'+(E.correctivos.filter(x=>x.id.startsWith(pre)).length+1)),
+    clave, equipo:eq.equipo, servicio:eq.servicio, tipoEvento:$('#co-tipo').value, folio:$('#co-folio').value.trim(),
+    fechaDoc:$('#co-fdoc').value, requerimiento:$('#co-req').value.trim(), tecnico:$('#co-tec').value,
+    estadoEquipo:$('#co-esteq').value, tipoCompra:$('#co-compra').value, informeNum:$('#co-inum').value.trim(),
+    informeFecha:$('#co-ifecha').value, informeResp:$('#co-iresp').value, empresa:$('#co-empresa').value,
+    ocNum:$('#co-ocnum').value.trim(), ocFecha:$('#co-ocfecha').value, ocDesc:$('#co-ocdesc').value.trim(),
+    estadoEvento:estadoEv, fechaCierre:$('#co-fcierre').value, tipoRegistro: CO_EDIT?CO_EDIT.tipoRegistro:'Borrador',
+    creado: CO_EDIT?CO_EDIT.creado:HOY.toISOString().slice(0,10) };
+  if(CO_EDIT){ const i=E.correctivos.findIndex(x=>x.id===CO_EDIT.id); E.correctivos[i]=obj; } else E.correctivos.push(obj);
+  persistirYrender(); cerrar('modal-co'); toast('Evento correctivo guardado','ok');
+}
+
+/* ===================== FORM: AVANCE ===================== */
+function abrirAV(folioPre){
+  const folios=[...new Set(E.correctivos.map(c=>c.folio).filter(Boolean))];
+  $('#av-folio').innerHTML=opts(folios,folioPre||'','— Seleccionar folio —');
+  if(folioPre)$('#av-folio').value=folioPre;
+  $('#av-tipo').innerHTML=E.listas.tiposAvance.map(v=>`<option>${v}</option>`).join('');
+  $('#av-fecha').value=HOY.toISOString().slice(0,10); $('#av-detalle').value='';
+  abrir('modal-av');
+}
+function guardarAV(){
+  const folio=$('#av-folio').value;
+  if(!folio){ toast('Selecciona el folio del expediente','err'); return; }
+  if(!$('#av-fecha').value){ toast('Falta la fecha','err'); return; }
+  const c=E.correctivos.find(x=>x.folio===folio)||{};
+  E.avances.push({ folio, clave:c.clave||'', fecha:$('#av-fecha').value, tipo:$('#av-tipo').value,
+    detalle:$('#av-detalle').value.trim(), fechaRegistro:HOY.toISOString().slice(0,10) });
+  persistirYrender(); cerrar('modal-av'); toast('Avance registrado','ok');
+}
+
+/* ===================== EXPORTACIÓN (SpreadsheetML multi-hoja) ===================== */
+function xmlCell(v){ const s=(v==null?'':String(v)); const num=(s!==''&&!isNaN(s)&&/^-?\d+(\.\d+)?$/.test(s)&&s.length<15&&s[0]!=='0');
+  return num?`<Cell><Data ss:Type="Number">${s}</Data></Cell>`:`<Cell><Data ss:Type="String">${esc(s)}</Data></Cell>`; }
+function xmlSheet(nombre,headers,filas){
+  const head=`<Row ss:StyleID="h">${headers.map(h=>`<Cell ss:StyleID="h"><Data ss:Type="String">${esc(h)}</Data></Cell>`).join('')}</Row>`;
+  const body=filas.map(f=>`<Row>${f.map(xmlCell).join('')}</Row>`).join('');
+  return `<Worksheet ss:Name="${esc(nombre)}"><Table>${head}${body}</Table></Worksheet>`;
+}
+function exportarExcel(){
+  calcular();
+  const eqH=['ID','N° Carpeta','N° Inventario','Equipo','Servicio','Unidad','Ubicación','Procedencia','Marca','Modelo','Serie','Año','Vida Útil','Clasificación','ENU/Baja','Clave',...MESES,'MP Realizadas','Reprogramadas','Pend. Abiertos','Último Estado','Vigilancia Paso 6'];
+  const eq=E.equipos.map(e=>{const r=rollupEquipo(e.clave);return [e.id,e.carpeta,e.inventario,e.equipo,e.servicio,e.unidad,e.ubicacion,e.procedencia,e.marca,e.modelo,e.serie,e.anio,e.vidaUtil,e.clasificacion,e.enu,e.clave,...e.meses,r.real,r.repro,r.pend,r.ultEst,r.vig];});
+  const mpH=['Fecha','Clave Equipo','Equipo','Servicio','Mes','Origen','Programación','Ejecutor','Resultado','Observaciones','Estado Equipo','Tipo Registro','Vigente','Fecha Límite 30d','Vigilancia Paso 6'];
+  const mp=E.mp.map((m,i)=>{const d=DERIV[i];return [m.fecha,m.clave,m.equipo,m.servicio,m.mes,m.origen,m.programacion,m.ejecutor,m.resultado,m.observaciones,m.estadoEquipo,m.tipoRegistro,d.vigente?'Sí':'No',d.fechaLimite,d.vigilancia];});
+  const peH=['ID','Creado','Clave Equipo','Equipo','Tipo','Descripción','Compromiso','Resp. Administrativo','Resp. Ejecutivo','Tareas','Gestiones','En Espera De','Estado','Fecha Completado','Urgencia','Días Atraso'];
+  const pe=E.pendientes.map(p=>{const u=urgenciaPend(p);return [p.id,p.creado,p.clave,p.equipo,p.tipo,p.descripcion,p.compromiso,p.respAdm,p.respEje,(p.tareas||[]).map(t=>typeof t==='string'?t:t.t).join(' · '),p.gestiones,p.esperaDe,p.estado,p.completado,u.txt,u.dias>0?u.dias:''];});
+  const coH=['ID','Clave Equipo','Equipo','Servicio','Tipo Evento','Folio SIGEM','Fecha Doc.','Requerimiento','Técnico','Estado Equipo','Tipo Compra','Informe Téc. N°','Informe Fecha','Informe Resp.','Empresa','OC N°','OC Fecha','OC Descripción','Estado Evento','Fecha Cierre','Días Ciclo'];
+  const co=E.correctivos.map(c=>{const ini=parseFecha(c.fechaDoc),fin=parseFecha(c.fechaCierre)||HOY;return [c.id,c.clave,c.equipo,c.servicio,c.tipoEvento,c.folio,c.fechaDoc,c.requerimiento,c.tecnico,c.estadoEquipo,c.tipoCompra,c.informeNum,c.informeFecha,c.informeResp,c.empresa,c.ocNum,c.ocFecha,c.ocDesc,c.estadoEvento,c.fechaCierre,ini?diasEntre(ini,fin):''];});
+  const avH=['Folio SIGEM','Clave Equipo','Fecha','Tipo de Avance','Detalle','Fecha Registro'];
+  const av=E.avances.map(a=>[a.folio,a.clave,a.fecha,a.tipo,a.detalle,a.fechaRegistro]);
+  const cu=cumplimiento(); const cuH=['Mes','Programadas','Con Resultado','Realizadas','Reprogramadas','Otras','% Cumplimiento'];
+  const cuR=cu.map(f=>[f.mes,f.prog,f.conRes,f.real,f.repro,f.otras,f.pct!=null?f.pct+'%':'—']);
+  const xml=`<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+<Styles><Style ss:ID="h"><Font ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#1F4E78" ss:Pattern="Solid"/></Style></Styles>
+${xmlSheet('Equipos',eqH,eq)}${xmlSheet('MP_Registro',mpH,mp)}${xmlSheet('Pendientes',peH,pe)}${xmlSheet('Correctivos',coH,co)}${xmlSheet('Avances',avH,av)}${xmlSheet('Cumplimiento',cuH,cuR)}
+</Workbook>`;
+  descargar(xml,'GestionMP2026_'+hoyStr()+'.xls','application/vnd.ms-excel');
+  toast('Excel generado (6 hojas)','ok');
+}
+function exportarVista(nombre,headers,filas){
+  const xml=`<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+<Styles><Style ss:ID="h"><Font ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#1F4E78" ss:Pattern="Solid"/></Style></Styles>
+${xmlSheet(nombre,headers,filas)}</Workbook>`;
+  descargar(xml,nombre+'_'+hoyStr()+'.xls','application/vnd.ms-excel'); toast('Vista exportada','ok');
+}
+function hoyStr(){ return new Date().toISOString().slice(0,10).replace(/-/g,''); }
+function descargar(contenido,nombre,tipo){ const b=new Blob([contenido],{type:tipo||'text/plain;charset=utf-8'}); const u=URL.createObjectURL(b); const a=document.createElement('a'); a.href=u; a.download=nombre; a.click(); setTimeout(()=>URL.revokeObjectURL(u),1500); }
+function respaldo(){ descargar(JSON.stringify(E),'Respaldo_GMP2026_'+hoyStr()+'.json','application/json'); toast('Respaldo descargado','ok'); }
+function restaurar(file){ const fr=new FileReader(); fr.onload=()=>{ try{ E=JSON.parse(fr.result); guardar(); recalcularTodo(); toast('Respaldo restaurado','ok'); }catch(e){ toast('Archivo inválido','err'); } }; fr.readAsText(file); }
+
+/* ===================== ORQUESTACIÓN ===================== */
+function persistirYrender(){ calcular(); guardar(); recalcularTodo(); }
+function recalcularTodo(){ calcular(); renderTablero(); renderEquipos(); renderMP(); renderPendientes(); renderCorrectivos(); renderAvances(); renderCumplimiento(); poblarDatalist(); poblarFiltros(); }
+function poblarDatalist(){ $('#dl-equipos').innerHTML=E.equipos.map(e=>`<option value="${esc(e.clave)}">${esc(e.equipo)} · ${esc(e.serie||e.inventario||e.carpeta)} · ${esc(e.servicio)}</option>`).join(''); }
+function poblarFiltros(){
+  if(!$('#fil-mp-mes').dataset.ok){ $('#fil-mp-mes').innerHTML='<option value="">Mes: todos</option>'+MESES.map((m,i)=>`<option value="${i+1}">${m}</option>`).join(''); $('#fil-mp-mes').dataset.ok=1; }
+  if(!$('#fil-mp-res').dataset.ok){ $('#fil-mp-res').innerHTML='<option value="">Resultado: todos</option>'+E.listas.resultados.map(v=>`<option>${v}</option>`).join(''); $('#fil-mp-res').dataset.ok=1; }
+}
+
+/* navegación */
+function mostrarVista(v){ $$('.vista').forEach(s=>s.classList.remove('activa')); $('#vista-'+v).classList.add('activa');
+  $$('#nav button').forEach(b=>b.classList.toggle('activo', b.dataset.v===v)); window.scrollTo(0,0);
+  if(v==='listas') renderListas(); }
+
+/* ===================== EVENTOS ===================== */
+function wire(){
+  $$('#nav button').forEach(b=>b.onclick=()=>mostrarVista(b.dataset.v));
+  $$('[data-ir]').forEach(b=>b.onclick=()=>mostrarVista(b.dataset.ir));
+  $$('[data-cerrar]').forEach(b=>b.onclick=()=>cerrar(b.dataset.cerrar));
+  $$('.modal-fondo').forEach(m=>m.onclick=e=>{ if(e.target===m) m.classList.remove('abierto'); });
+  document.onkeydown=e=>{ if(e.key==='Escape') $$('.modal-fondo.abierto').forEach(m=>m.classList.remove('abierto')); };
+  /* búsquedas y filtros */
+  $('#bus-eq').oninput=()=>{PAG.eq.p=0;renderEquipos();}; $('#fil-eq-vig').onchange=()=>{PAG.eq.p=0;renderEquipos();}; $('#fil-eq-est').onchange=()=>{PAG.eq.p=0;renderEquipos();};
+  $('#pp-eq').onchange=()=>{PAG.eq.pp=$('#pp-eq').value;PAG.eq.p=0;renderEquipos();};
+  $('#eq-prev').onclick=()=>{PAG.eq.p--;renderEquipos();}; $('#eq-next').onclick=()=>{PAG.eq.p++;renderEquipos();};
+  $('#bus-mp').oninput=()=>{PAG.mp.p=0;renderMP();}; ['fil-mp-mes','fil-mp-res','fil-mp-vig'].forEach(id=>$('#'+id).onchange=()=>{PAG.mp.p=0;renderMP();});
+  $('#pp-mp').onchange=()=>{PAG.mp.pp=$('#pp-mp').value;PAG.mp.p=0;renderMP();};
+  $('#mp-prev').onclick=()=>{PAG.mp.p--;renderMP();}; $('#mp-next').onclick=()=>{PAG.mp.p++;renderMP();};
+  $('#bus-pe').oninput=renderPendientes; $('#fil-pe-est').onchange=renderPendientes;
+  $('#bus-co').oninput=renderCorrectivos; $('#fil-co-est').onchange=renderCorrectivos;
+  $('#bus-av').oninput=renderAvances;
+  /* exportar vistas */
+  $('#btn-exp-eq').onclick=()=>exportarVista('Equipos',TH_EQ,filtEquipos().map(({e,r})=>[e.equipo,e.serie,e.inventario,e.servicio,e.ubicacion,r.ultEst,r.real,r.repro,r.pend,r.vig,r.ultAct?r.ultAct.toISOString().slice(0,10):'']));
+  $('#btn-exp-mp').onclick=()=>exportarVista('MP_Registro',TH_MP,filtMP().map(({m,d})=>[m.fecha,m.equipo,m.servicio,m.mes,m.programacion,m.resultado,m.ejecutor,m.origen,d.vigente?'Sí':'No',d.fechaLimite,d.vigilancia]));
+  $('#btn-exp-pe').onclick=()=>exportarVista('Pendientes',['ID','Equipo','Tipo','Compromiso','Resp. Ejecutivo','Estado','Urgencia','Atraso'],E.pendientes.map(p=>{const u=urgenciaPend(p);return [p.id,p.equipo,p.tipo,p.compromiso,p.respEje,p.estado,u.txt,u.dias>0?u.dias:''];}));
+  $('#btn-exp-co').onclick=()=>exportarVista('Correctivos',['ID','Equipo','Tipo','Folio','Fecha Doc','Técnico','Empresa','Estado'],E.correctivos.map(c=>[c.id,c.equipo,c.tipoEvento,c.folio,c.fechaDoc,c.tecnico,c.empresa,c.estadoEvento]));
+  $('#btn-exp-av').onclick=()=>exportarVista('Avances',['Fecha','Folio','Clave','Tipo','Detalle'],E.avances.map(a=>[a.fecha,a.folio,a.clave,a.tipo,a.detalle]));
+  $('#btn-exportar-excel').onclick=exportarExcel; $('#btn-respaldo').onclick=respaldo;
+  $('#btn-restaurar').onclick=()=>$('#in-restaurar').click(); $('#in-restaurar').onchange=e=>{ if(e.target.files[0]) restaurar(e.target.files[0]); };
+  /* form MP */
+  $('#mp-guardar').onclick=guardarMP; $('#mp-res').onchange=hintMP; $('#mp-fecha').onchange=hintMP;
+  $('#mp-eliminar').onclick=()=>{ if(MP_EDIT!=null&&confirm('¿Eliminar esta mantención?')){ E.mp.splice(MP_EDIT,1); persistirYrender(); cerrar('modal-mp'); toast('Mantención eliminada','ok'); } };
+  $$('#mp-origen button,#mp-estado button,#mp-tipo button').forEach(b=>b.onclick=()=>setToggle(b.parentNode.id,b.dataset.v));
+  $$('[data-f]').forEach(b=>b.onclick=()=>{ $('#'+b.dataset.f).value=isoSum(null,+b.dataset.d); if(b.dataset.f==='mp-fecha')hintMP(); });
+  /* form PE */
+  $('#pe-guardar').onclick=guardarPE;
+  $('#pe-eliminar').onclick=()=>{ if(PE_EDIT&&confirm('¿Eliminar este pendiente?')){ E.pendientes=E.pendientes.filter(x=>x.id!==PE_EDIT.id); persistirYrender(); cerrar('modal-pe'); toast('Pendiente eliminado','ok'); } };
+  $$('#pe-estado button').forEach(b=>b.onclick=()=>setToggle('pe-estado',b.dataset.v));
+  $('#pe-tarea-add').onclick=agregarTarea; $('#pe-tarea-new').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();agregarTarea();}};
+  $('#pe-gest-add').onclick=agregarGestion; $('#pe-gest-new').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();agregarGestion();}};
+  /* form CO */
+  $('#co-guardar').onclick=guardarCO; $('#co-compra').onchange=toggleCompra;
+  $$('#co-estev button').forEach(b=>b.onclick=()=>{setToggle('co-estev',b.dataset.v);toggleCierre();});
+  $('#co-eliminar').onclick=()=>{ if(CO_EDIT&&confirm('¿Eliminar este evento correctivo?')){ E.correctivos=E.correctivos.filter(x=>x.id!==CO_EDIT.id); persistirYrender(); cerrar('modal-co'); toast('Evento eliminado','ok'); } };
+  /* form AV */
+  $('#av-guardar').onclick=guardarAV;
+}
+function agregarTarea(){ const v=$('#pe-tarea-new').value.trim(); if(!v)return; PE_TAREAS.push({t:v,hecha:false}); $('#pe-tarea-new').value=''; pintarTareas(); }
+function agregarGestion(){ const v=$('#pe-gest-new').value.trim(); if(!v)return; PE_LOG=(PE_LOG?PE_LOG+'\n':'')+fmtFecha(HOY.toISOString())+' — '+v; $('#pe-gest-new').value=''; pintarLog(); }
+
+/* ===================== INICIO ===================== */
+function init(){
+  $('#meta-fecha').textContent='Hoy: '+fmtFecha(HOY.toISOString());
+  wire(); calcular(); recalcularTodo(); mostrarVista('tablero');
+}
+init();
+</script>
+</body>
+</html>
